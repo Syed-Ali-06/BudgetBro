@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Take-Home Pay Dashboard — Dark (Black & Gold)</title>
+<link rel="icon" href="data:,">
+<style>
+  /* ---------- Dark black & gold theme ---------- */
+  :root{
+    --bg:#070707;
+    --panel:#0f0f10;
+    --muted:#bfb8a7;
+    --gold:#d4af37;
+    --gold-2:#c69b2e;
+    --accent:#ffd57a;
+    --glass: rgba(255,255,255,0.03);
+    --success:#2ecc71;
+    --danger:#ff6b6b;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#040405 0%, #0b0b0c 100%);color:#efe6cf}
+  .app{max-width:1100px;margin:28px auto;padding:22px}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .brand{
+    width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--gold-2));
+    display:flex;align-items:center;justify-content:center;color:#050504;font-weight:800;font-size:22px;box-shadow:0 8px 30px rgba(198,155,46,0.12);
+  }
+  h1{margin:0;font-size:1.25rem;letter-spacing:0.2px}
+  .lead{color:var(--muted);margin:0;font-size:0.95rem}
+
+  /* Layout */
+  .grid{display:grid;grid-template-columns: 360px 1fr;gap:20px}
+  @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+
+  /* Panels */
+  .panel{background:linear-gradient(180deg,var(--panel),rgba(255,255,255,0.02));padding:16px;border-radius:var(--radius);box-shadow:0 8px 30px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.03)}
+  label{display:block;font-size:0.85rem;color:var(--muted);margin-top:10px}
+  input[type="text"],input[type="number"],select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#efe6cf;font-size:0.95rem}
+  .row{display:flex;gap:8px}
+  .row > *{flex:1}
+  .btn{background:linear-gradient(90deg,var(--gold),var(--gold-2));border:none;padding:10px 12px;border-radius:10px;color:#050504;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);font-weight:600}
+  .muted{color:var(--muted);font-size:0.9rem}
+  .small{font-size:0.85rem;color:var(--muted)}
+  .list{list-style:none;padding:0;margin:0;max-height:360px;overflow:auto}
+  .list li{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;margin-bottom:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02)}
+  .meta{color:var(--muted);font-size:0.86rem}
+  .chip{background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.08);padding:6px 8px;border-radius:8px;color:var(--gold);font-weight:700}
+
+  /* results */
+  .card-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .result{margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02)}
+  .k{font-weight:800;color:var(--gold)}
+  .actions{display:flex;gap:8px}
+  .actions button{padding:8px;border-radius:8px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.86rem}
+  pre.smallcode{white-space:pre-wrap;color:var(--muted);background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02)}
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">BB</div>
+      <div>
+        <h1>Budget-Bro Dashboard</h1>
+        <p class="lead">local-only. Save profiles & items in your browser.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT COLUMN: profile controls -->
+      <div>
+        <div class="panel">
+          <div class="card-title">
+            <div>
+              <strong>Profile</strong><div class="small">Create, preview & save salary profiles</div>
+            </div>
+            <div class="chip">Local</div>
+          </div>
+
+          <label>Profile name</label>
+          <input id="profileName" type="text" placeholder="e.g. Sky apprenticeship">
+
+          <div class="row">
+            <div>
+              <label>Salary type</label>
+              <select id="salaryType">
+                <option value="monthly">Monthly</option>
+                <option value="annual">Annual</option>
+              </select>
+            </div>
+            <div>
+              <label>Amount (£)</label>
+              <input id="salaryAmount" type="number" min="0" step="0.01" placeholder="1000">
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Hours per week</label>
+              <input id="hoursPerWeek" type="number" min="0" step="0.1" value="37.5">
+            </div>
+            <div>
+              <label>Days per week</label>
+              <input id="daysPerWeek" type="number" min="0" step="0.1" value="5">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button id="previewBtn" class="btn">Preview net pay</button>
+            <button id="saveProfileBtn" class="btn">Save profile</button>
+            <button id="clearAllBtn" class="btn ghost">Clear All</button>
+          </div>
+
+          <div id="preview" class="result" aria-live="polite"></div>
+
+          <hr style="border:none;height:1px;background:rgba(255,255,255,0.02);margin:12px 0">
+
+          <div class="small muted">
+            Tax model (estimate): Personal allowance £12,570. Income Tax: 20% basic to £50,270, 40% higher to £125,140, 45% above. Personal allowance tapers above £100,000. NI (employee): 12% between £12,570–£50,270; 2% above. Use as a realistic estimate, not official payroll.
+          </div>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="panel">
+          <div class="card-title">
+            <div><strong>Item Calculator</strong><div class="small">Choose profile → enter cost → calculate</div></div>
+            <div><button id="exportBtn" class="btn ghost">Export JSON</button></div>
+          </div>
+
+          <label>Select profile</label>
+          <select id="profileSelect"></select>
+
+          <label>Item name</label>
+          <input id="itemName" type="text" placeholder="e.g. Trampoline">
+
+          <label>Cost (£)</label>
+          <input id="itemCost" type="number" min="0" step="0.01" placeholder="200">
+
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button id="calcItemBtn" class="btn">Calculate</button>
+            <button id="saveItemBtn" class="btn ghost">Save item</button>
+            <button id="importBtn" class="btn ghost">Import JSON</button>
+          </div>
+
+          <div id="itemResult" class="result"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: dashboard / lists -->
+      <div>
+        <div class="panel">
+          <div class="card-title">
+            <div><strong>Profiles</strong><div class="small">Click Load to populate form; Delete to remove</div></div>
+            <div class="muted" id="profilesCount">0 saved</div>
+          </div>
+
+          <ul id="profilesList" class="list"></ul>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="panel">
+          <div class="card-title">
+            <div><strong>Saved items</strong><div class="small">Items saved per profile</div></div>
+            <div class="muted" id="itemsCount">0</div>
+          </div>
+
+          <ul id="itemsList" class="list"></ul>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="panel">
+          <strong>Quick examples</strong>
+          <div class="small muted" style="margin-top:8px">
+            Try:
+            <pre class="smallcode">Monthly £1000, 37.5 hrs/wk → Trampoline £200 → ~32 hours (approx)</pre>
+            <pre class="smallcode">Annual £28000, 37.5 hrs/wk → Phone £600 → shows weeks/months/years</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>All data stored locally in your browser. Export to back up.</footer>
+  </div>
+
+<script>
+/* =========================
+   Local storage keys & helpers
+   ========================= */
+const LS_PROFILES = 'thp_profiles_v2';
+const LS_ITEMS = 'thp_items_v2';
+
+function readJSON(key){ try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []} }
+function writeJSON(key, val){ localStorage.setItem(key, JSON.stringify(val||[])) }
+function uid(prefix='p'){ return prefix + '_' + Math.random().toString(36).slice(2,10) }
+function round2(v){ return Math.round((v + Number.EPSILON) * 100) / 100 }
+function fmt(v){ return '£' + round2(v).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2}) }
+
+/* =========================
+   Tax + NI calculation (UK 2024/25 realistic-ish)
+   - Personal allowance tapers above £100,000
+   - Income tax bands: 20% (basic), 40% (higher), 45% (additional)
+   - NI (employee Class 1): 12% between PT and Upper, 2% above
+   ========================= */
+function calcNetFromAnnual(annualGross){
+  const gross = Number(annualGross);
+  if (!isFinite(gross) || gross < 0) throw new Error('Invalid gross salary');
+
+  // Personal allowance and taper
+  let personalAllowance = 12570;
+  if (gross > 100000){
+    const reduce = Math.floor((gross - 100000) / 2);
+    personalAllowance = Math.max(0, personalAllowance - reduce);
+  }
+
+  // Income tax thresholds (2024/25)
+  const basicUpper = 50270;    // up to 50,270 => basic rate
+  const higherUpper = 125140;  // up to 125,140 => higher rate
+  const rates = { basic: 0.20, higher: 0.40, additional: 0.45 };
+
+  // NI thresholds & rates (employee)
+  const niLower = 12570;
+  const niUpper = 50270;
+  const niRates = { basic: 0.12, upper: 0.02 };
+
+  // TAX
+  let taxable = Math.max(0, gross - personalAllowance);
+  let tax = 0;
+  if (taxable > 0){
+    const basicTaxable = Math.max(0, Math.min(taxable, basicUpper - personalAllowance));
+    tax += basicTaxable * rates.basic;
+    let remaining = taxable - basicTaxable;
+    if (remaining > 0){
+      const higherTaxable = Math.max(0, Math.min(remaining, higherUpper - basicUpper));
+      tax += higherTaxable * rates.higher;
+      remaining -= higherTaxable;
+      if (remaining > 0){
+        tax += remaining * rates.additional;
+      }
+    }
+  }
+
+  // NI - employee (simplified)
+  let ni = 0;
+  if (gross > niLower){
+    const niBasic = Math.max(0, Math.min(gross, niUpper) - niLower);
+    ni += niBasic * niRates.basic;
+    const niTop = Math.max(0, gross - niUpper);
+    ni += niTop * niRates.upper;
+  }
+
+  const totalDeductions = tax + ni;
+  const netAnnual = gross - totalDeductions;
+  const netMonthly = netAnnual / 12;
+
+  return {
+    grossAnnual: round2(gross),
+    personalAllowance: round2(personalAllowance),
+    tax: round2(tax),
+    ni: round2(ni),
+    netAnnual: round2(netAnnual),
+    netMonthly: round2(netMonthly)
+  };
+}
+
+/* =========================
+   Time-to-afford calculation
+   profile must include netMonthly, hoursPerWeek, daysPerWeek
+   ========================= */
+function computeTime(profile, cost){
+  const netMonthly = Number(profile.netMonthly);
+  const hoursPerWeek = Number(profile.hoursPerWeek || 37.5);
+  const daysPerWeek = Number(profile.daysPerWeek || 5);
+  if (!isFinite(netMonthly) || netMonthly <= 0) throw new Error('Profile net monthly invalid');
+  const weeksPerMonth = 52 / 12; // ≈4.3333
+  const netWeekly = netMonthly / weeksPerMonth;
+  const netHourly = netWeekly / hoursPerWeek;
+  const netDaily = netWeekly / daysPerWeek;
+
+  const c = Number(cost);
+  if (!isFinite(c) || c < 0) throw new Error('Invalid cost');
+
+  const hours = c / netHourly;
+  const days = c / netDaily;
+  const weeks = c / netWeekly;
+  const months = c / netMonthly;
+  const years = months / 12;
+
+  return {
+    cost: round2(c),
+    hourlyRate: round2(netHourly),
+    dailyRate: round2(netDaily),
+    weeklyRate: round2(netWeekly),
+    hours: round2(hours),
+    days: round2(days),
+    weeks: round2(weeks),
+    months: round2(months),
+    years: round2(years)
+  };
+}
+
+/* =========================
+   DOM wiring
+   ========================= */
+const els = {
+  profileName: document.getElementById('profileName'),
+  salaryType: document.getElementById('salaryType'),
+  salaryAmount: document.getElementById('salaryAmount'),
+  hoursPerWeek: document.getElementById('hoursPerWeek'),
+  daysPerWeek: document.getElementById('daysPerWeek'),
+  previewBtn: document.getElementById('previewBtn'),
+  saveProfileBtn: document.getElementById('saveProfileBtn'),
+  preview: document.getElementById('preview'),
+  profileSelect: document.getElementById('profileSelect'),
+  profilesList: document.getElementById('profilesList'),
+  profilesCount: document.getElementById('profilesCount'),
+  clearAllBtn: document.getElementById('clearAllBtn'),
+  itemName: document.getElementById('itemName'),
+  itemCost: document.getElementById('itemCost'),
+  calcItemBtn: document.getElementById('calcItemBtn'),
+  saveItemBtn: document.getElementById('saveItemBtn'),
+  itemResult: document.getElementById('itemResult'),
+  itemsList: document.getElementById('itemsList'),
+  itemsCount: document.getElementById('itemsCount'),
+  exportBtn: document.getElementById('exportBtn'),
+  importBtn: document.getElementById('importBtn')
+};
+
+/* Render helpers */
+function refreshProfileSelect(){
+  const profiles = readJSON(LS_PROFILES);
+  els.profileSelect.innerHTML = '<option value="">-- choose profile --</option>';
+  profiles.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = `${p.name || '(no name)'} — ${fmt(p.netMonthly)}/mo`;
+    els.profileSelect.appendChild(opt);
+  });
+  els.profilesCount.textContent = profiles.length + ' saved';
+  renderProfilesList();
+}
+function renderProfilesList(){
+  const profiles = readJSON(LS_PROFILES);
+  els.profilesList.innerHTML = '';
+  if (!profiles.length){
+    const li = document.createElement('li'); li.textContent = 'No profiles yet'; li.className='muted';
+    els.profilesList.appendChild(li); return;
+  }
+  profiles.forEach(p => {
+    const li = document.createElement('li');
+    const left = document.createElement('div'); left.style.flex='1';
+    left.innerHTML = `<strong>${p.name || '(no name)'}</strong><div class="meta">Gross: ${fmt(p.annualGross)} • Net/mo: ${fmt(p.netMonthly)} • ${p.hoursPerWeek} hrs/wk</div>`;
+    const right = document.createElement('div');
+    right.style.display='flex'; right.style.gap='8px';
+    const loadBtn = document.createElement('button'); loadBtn.className='btn ghost'; loadBtn.textContent='Load';
+    const delBtn = document.createElement('button'); delBtn.className='btn ghost'; delBtn.textContent='Delete';
+    loadBtn.onclick = ()=>{ loadProfileToForm(p.id); }
+    delBtn.onclick = ()=>{ if (confirm('Delete profile?')){ deleteProfile(p.id) } }
+    right.appendChild(loadBtn); right.appendChild(delBtn);
+    li.appendChild(left); li.appendChild(right);
+    els.profilesList.appendChild(li);
+  });
+}
+
+function renderItemsList(filterProfileId=''){
+  const items = readJSON(LS_ITEMS);
+  const profiles = readJSON(LS_PROFILES);
+  const filtered = filterProfileId ? items.filter(i => i.profileId === filterProfileId) : items;
+  els.itemsList.innerHTML = '';
+  if (!filtered.length){
+    const li = document.createElement('li'); li.textContent = 'No items yet'; li.className='muted';
+    els.itemsList.appendChild(li); els.itemsCount.textContent = '0'; return;
+  }
+  filtered.forEach(it => {
+    const li = document.createElement('li');
+    const left = document.createElement('div'); left.style.flex='1';
+    const prof = profiles.find(p=>p.id===it.profileId);
+    left.innerHTML = `<strong>${it.name}</strong><div class="meta">${fmt(it.cost)} • profile: ${prof?prof.name:it.profileId}</div><div class="meta">hrs: ${it.result.hours} • months: ${it.result.months}</div>`;
+    const right = document.createElement('div'); right.style.display='flex'; right.style.gap='8px';
+    const apply = document.createElement('button'); apply.className='btn ghost'; apply.textContent='Apply';
+    const del = document.createElement('button'); del.className='btn ghost'; del.textContent='Delete';
+    apply.onclick = ()=>{ els.itemName.value = it.name; els.itemCost.value = it.cost; els.profileSelect.value = it.profileId; els.itemResult.innerHTML = resultToHTML(it.result, prof) }
+    del.onclick = ()=>{ if(confirm('Delete item?')){ deleteItem(it.id); } }
+    right.appendChild(apply); right.appendChild(del);
+    li.appendChild(left); li.appendChild(right); els.itemsList.appendChild(li);
+  });
+  els.itemsCount.textContent = filtered.length;
+}
+
+function resultToHTML(res, profile){
+  return `<div><strong>${profile?profile.name:'(profile)'} — ${fmt(res.cost)}</strong></div>
+    <div class="small">Hourly used: ${fmt(res.hourlyRate)}</div>
+    <div style="margin-top:8px"><strong>${res.hours}</strong> hours (~${res.days} days, ${res.weeks} weeks, ${round2(res.months)} months)</div>`;
+}
+
+/* CRUD */
+function saveProfile(){
+  const name = els.profileName.value.trim();
+  const salaryType = els.salaryType.value;
+  const salary = Number(els.salaryAmount.value || 0);
+  const hoursPerWeek = Number(els.hoursPerWeek.value || 37.5);
+  const daysPerWeek = Number(els.daysPerWeek.value || 5);
+  if (!isFinite(salary) || salary <= 0) return alert('Enter a valid salary amount');
+
+  const annual = salaryType === 'monthly' ? salary * 12 : salary;
+  const calc = calcNetFromAnnual(annual);
+
+  const profiles = readJSON(LS_PROFILES);
+  const profile = {
+    id: uid('pr'),
+    name,
+    salaryType,
+    salary,
+    annualGross: calc.grossAnnual,
+    personalAllowance: calc.personalAllowance,
+    tax: calc.tax,
+    ni: calc.ni,
+    netAnnual: calc.netAnnual,
+    netMonthly: calc.netMonthly,
+    hoursPerWeek,
+    daysPerWeek,
+    createdAt: Date.now()
+  };
+  profiles.push(profile); writeJSON(LS_PROFILES, profiles);
+  refreshProfileSelect();
+  els.preview.innerHTML = `<div class="small">Saved profile <strong>${profile.name||profile.id}</strong> — Net monthly: <span class="k">${fmt(profile.netMonthly)}</span></div>`;
+  // clear form lightly
+  els.profileName.value = '';
+  els.salaryAmount.value = '';
+}
+
+function deleteProfile(id){
+  let profiles = readJSON(LS_PROFILES); profiles = profiles.filter(p=>p.id!==id); writeJSON(LS_PROFILES, profiles);
+  // delete items for this profile
+  let items = readJSON(LS_ITEMS); items = items.filter(it=>it.profileId!==id); writeJSON(LS_ITEMS, items);
+  refreshProfileSelect(); renderItemsList(els.profileSelect.value);
+}
+
+function loadProfileToForm(id){
+  const profiles = readJSON(LS_PROFILES); const p = profiles.find(x=>x.id===id); if(!p) return;
+  els.profileName.value = p.name || ''; els.salaryType.value = p.salaryType || 'monthly'; els.salaryAmount.value = p.salary || p.netMonthly;
+  els.hoursPerWeek.value = p.hoursPerWeek; els.daysPerWeek.value = p.daysPerWeek;
+  els.preview.innerHTML = `<div><strong>Loaded</strong> ${p.name || p.id} — Net monthly: <span class="k">${fmt(p.netMonthly)}</span></div>`;
+}
+
+/* Item functions */
+function calcItem(){
+  const profileId = els.profileSelect.value; if(!profileId) return alert('Choose a profile first');
+  const profiles = readJSON(LS_PROFILES); const prof = profiles.find(p=>p.id===profileId); if(!prof) return alert('Profile not found');
+  const cost = Number(els.itemCost.value || 0); if(!isFinite(cost) || cost <= 0) return alert('Enter a valid cost');
+  const res = computeTime(prof, cost);
+  els.itemResult.innerHTML = resultToHTML(res, prof);
+}
+
+function saveItem(){
+  const profileId = els.profileSelect.value; if(!profileId) return alert('Choose a profile first');
+  const profiles = readJSON(LS_PROFILES); const prof = profiles.find(p=>p.id===profileId); if(!prof) return alert('Profile not found');
+  const cost = Number(els.itemCost.value || 0); if(!isFinite(cost) || cost <= 0) return alert('Enter a valid cost');
+  const name = els.itemName.value.trim() || '(no name)';
+  const res = computeTime(prof, cost);
+  const items = readJSON(LS_ITEMS);
+  const it = { id: uid('it'), profileId, name, cost: round2(cost), result: res, createdAt: Date.now() };
+  items.push(it); writeJSON(LS_ITEMS, items);
+  renderItemsList(profileId);
+  alert('Item saved.');
+}
+
+/* Delete item */
+function deleteItem(id){
+  let items = readJSON(LS_ITEMS); items = items.filter(i=>i.id!==id); writeJSON(LS_ITEMS, items); renderItemsList(els.profileSelect.value);
+}
+
+/* Preview */
+function previewPay(){
+  const salaryType = els.salaryType.value;
+  const salary = Number(els.salaryAmount.value || 0);
+  if (!isFinite(salary) || salary <= 0) return els.preview.innerHTML = '<div class="muted">Enter a salary to preview net pay.</div>';
+  const annual = salaryType === 'monthly' ? salary * 12 : salary;
+  const calc = calcNetFromAnnual(annual);
+  const hours = Number(els.hoursPerWeek.value || 37.5);
+  const hourly = (calc.netMonthly / (52/12)) / hours;
+  els.preview.innerHTML = `<div><strong>Net monthly:</strong> <span class="k">${fmt(calc.netMonthly)}</span> • <span class="small">Net annual: ${fmt(calc.netAnnual)}</span></div>
+    <div class="small">Tax: ${fmt(calc.tax)} • NI: ${fmt(calc.ni)} • Hourly (derived): ${fmt(round2(hourly))}</div>`;
+}
+
+/* Export & Import */
+function exportAll(){
+  const data = { profiles: readJSON(LS_PROFILES), items: readJSON(LS_ITEMS), exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'takehome-backup.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function importAll(){
+  const input = document.createElement('input'); input.type='file'; input.accept='application/json';
+  input.onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const parsed = JSON.parse(reader.result);
+        if (Array.isArray(parsed.profiles)) writeJSON(LS_PROFILES, parsed.profiles);
+        if (Array.isArray(parsed.items)) writeJSON(LS_ITEMS, parsed.items);
+        refreshProfileSelect(); renderItemsList(); alert('Import completed.');
+      }catch(err){ alert('Invalid JSON file'); }
+    };
+    reader.readAsText(f);
+  };
+  input.click();
+}
+
+/* Clear everything */
+function clearAll(){
+  if(!confirm('Clear ALL profiles and items stored locally?')) return;
+  localStorage.removeItem(LS_PROFILES); localStorage.removeItem(LS_ITEMS);
+  refreshProfileSelect(); renderItemsList(); els.preview.innerHTML = '<div class="small">All data cleared.</div>';
+}
+
+/* Event wiring */
+els.previewBtn.addEventListener('click', previewPay);
+els.saveProfileBtn.addEventListener('click', saveProfile);
+els.clearAllBtn.addEventListener('click', clearAll);
+els.calcItemBtn.addEventListener('click', calcItem);
+els.saveItemBtn.addEventListener('click', saveItem);
+els.exportBtn.addEventListener('click', exportAll);
+els.importBtn.addEventListener('click', importAll);
+els.profileSelect.addEventListener('change', ()=>{ renderItemsList(els.profileSelect.value) });
+
+/* Init */
+(function init(){
+  if (!readJSON(LS_PROFILES).length){
+    // Create a sample profile for convenience
+    const sampleAnnual = 12000; // monthly 1000 example
+    const calc = calcNetFromAnnual(sampleAnnual);
+    const sample = {
+      id: uid('pr'),
+      name: 'Example: £1000/mo',
+      salaryType: 'monthly',
+      salary: 1000,
+      annualGross: calc.grossAnnual,
+      tax: calc.tax, ni: calc.ni, netAnnual: calc.netAnnual, netMonthly: calc.netMonthly,
+      hoursPerWeek: 37.5, daysPerWeek: 5, createdAt: Date.now()
+    };
+    writeJSON(LS_PROFILES, [sample]);
+  }
+  refreshProfileSelect();
+  renderItemsList();
+})();
+</script>
+</body>
+</html>
